@@ -401,6 +401,7 @@
           confirmBtn.disabled = false;
           confirmBtn.style.display = 'block';
           confirmBtn.textContent = '確認送出答案（第 ' + (i + 1) + ' 個選項）';
+          confirmBtn.focus({ preventScroll: true });
         } else {
           choose(i, list, card);
         }
@@ -411,6 +412,7 @@
     card.appendChild(list);
     if (confirmBtn) card.appendChild(confirmBtn);
     root.appendChild(card);
+    QuizNav.alignTop(root, root.querySelector('.alert-reverse') || card);
   }
 
   function setIndicator(btn, text) {
@@ -569,6 +571,10 @@
     var next = el('button', 'btn btn-lg quiz-next-btn ' + (correct ? 'btn-primary' : 'btn-secondary'),
       last ? '完成本關練習 ➔ 前往結算' : '下一題 ➔（' + (index + 2) + ' / ' + questions.length + '）');
     next.type = 'button';
+    // 最後一題的按鈕是「結算」，不給 → 鍵觸發
+    if (!last) next.setAttribute('data-nav', 'next');
+    // 手動按和自動跳題只能生效一次，避免成績存兩筆
+    next.addEventListener('click', function () { next.disabled = true; }, { once: true });
     next.addEventListener('click', last ? finish : function () {
       var nextQ = questions[index + 1];
       index++;
@@ -579,12 +585,18 @@
         justSpokeNextInClick = true;
       }
       renderQuestion();
-      window.scrollTo(0, 0);
     });
     fb.appendChild(next);
     root.appendChild(fb);
     next.focus({ preventScroll: true });
     fb.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+
+    // 答對自動進下一題；答錯停下來看正確答案
+    if (correct) {
+      setTimeout(function () {
+        if (next.isConnected && !next.disabled) next.click();
+      }, 1200);
+    }
   }
 
   function mistakeNotice(m, correct) {
@@ -619,7 +631,7 @@
     if (wrong) { var mk = el('a', 'btn btn-outline btn-lg', '看錯題庫'); mk.href = 'mistakes.html'; acts.appendChild(mk); }
     box.appendChild(acts);
     root.appendChild(box);
-    window.scrollTo(0, 0);
+    QuizNav.reset(root);
   }
 
   function finish() {

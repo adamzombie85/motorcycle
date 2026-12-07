@@ -3609,3 +3609,9 @@ body.mode-no-motion * {
 }
 
 
+
+/* 鍵盤作答時，目前所在的選項要看得清楚 */
+.option-card:focus-visible {
+  border-color: var(--color-primary);
+  box-shadow: var(--focus-ring);
+}

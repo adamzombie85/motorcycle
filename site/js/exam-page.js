@@ -114,6 +114,7 @@
   // 1. 測驗入口說明畫面
   function renderIntroScreen() {
     root.textContent = '';
+    QuizNav.reset(root);
 
     var card = el('div', 'exam-intro-card');
 
@@ -450,6 +451,15 @@
           Sound.correct();
         }
         renderExamQuestion();
+
+        // 自動進下一題；最後一題停住，由學生自己交卷
+        var shown = root.querySelector('.question-card');
+        setTimeout(function () {
+          if (shown.isConnected && currentIndex < questions.length - 1) {
+            currentIndex++;
+            renderExamQuestion();
+          }
+        }, 400);
       };
 
       optCard.onkeydown = function (e) {
@@ -477,6 +487,7 @@
         renderExamQuestion();
       }
     };
+    btnPrev.setAttribute('data-nav', 'prev');
     actBar.appendChild(btnPrev);
 
     var btnNext = el('button', 'btn btn-primary', currentIndex === questions.length - 1 ? '檢查交卷' : '下一題 →');
@@ -489,6 +500,7 @@
         submitExam();
       }
     };
+    if (currentIndex < questions.length - 1) btnNext.setAttribute('data-nav', 'next');
     actBar.appendChild(btnNext);
 
     var btnSubmit = el('button', 'btn btn-accent exam-submit-btn', '交卷結算成績');
@@ -498,8 +510,8 @@
 
     root.appendChild(actBar);
 
-    // 捲動到視窗頂部
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    // 對齊題目卡上緣（題號列表展開時要看得到列表，不捲）
+    if (!showGrid) QuizNav.alignTop(root, card);
   }
 
   // 4. 交卷結算
@@ -737,7 +749,7 @@
     sec.appendChild(actSec);
 
     root.appendChild(sec);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    QuizNav.reset(root);
   }
 
   // 6. 初始化
