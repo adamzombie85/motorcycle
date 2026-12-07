@@ -2,7 +2,43 @@
 (function () {
   'use strict';
 
+  // 作答中的頁首：離開／進度／閱讀設定 併成一列
+  function clearHeader() {
+    var header = document.querySelector('.site-header');
+    if (!header) return null;
+    header.classList.remove('is-answering');
+    Array.prototype.forEach.call(header.querySelectorAll('.qh-item'), function (n) { n.remove(); });
+    return header;
+  }
+
   window.QuizNav = {
+    // opts: leaveMessage, center（元素）, below（進度條）, panel（浮在題目上方的內容，可省略）
+    header: function (opts) {
+      var header = clearHeader();
+      if (!header) return;
+      header.classList.add('is-answering');
+      var bar = header.querySelector('.nav-bar');
+
+      var leave = document.createElement('button');
+      leave.type = 'button';
+      leave.className = 'qh-item qh-leave';
+      leave.textContent = '← 離開';
+      leave.onclick = function () {
+        if (confirm(opts.leaveMessage)) location.href = 'index.html';
+      };
+      bar.insertBefore(leave, bar.firstChild);
+
+      opts.center.classList.add('qh-item', 'qh-center');
+      bar.insertBefore(opts.center, bar.querySelector('.btn-settings'));
+
+      [opts.below, opts.panel].forEach(function (node) {
+        if (!node) return;
+        var wrap = document.createElement('div');
+        wrap.className = 'qh-item app-container ' + (node === opts.panel ? 'qh-panel' : 'qh-below');
+        wrap.appendChild(node);
+        header.appendChild(wrap);
+      });
+    },
     // el 以下的內容不夠高時先墊高 root，才捲得到最上面
     alignTop: function (root, el) {
       var offset = el.getBoundingClientRect().top - root.getBoundingClientRect().top;
@@ -13,6 +49,7 @@
       window.scrollTo(0, el.getBoundingClientRect().top + window.pageYOffset - covered - 8);
     },
     reset: function (root) {
+      clearHeader();
       root.style.minHeight = '';
       window.scrollTo(0, 0);
     }
@@ -22,6 +59,8 @@
     if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey || e.defaultPrevented) return;
     if (/^(INPUT|SELECT|TEXTAREA)$/.test(e.target.tagName)) return;
     if (e.target.closest && e.target.closest('[role="dialog"], .drawer')) return;
+    var panelClose = e.key === 'Escape' && document.querySelector('.qh-panel') && document.querySelector('button.qh-center');
+    if (panelClose) { panelClose.click(); return; }
     var card = document.querySelector('.question-card');
     if (!card) return;
 

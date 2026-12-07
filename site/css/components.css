@@ -3615,3 +3615,39 @@ body.mode-no-motion * {
   border-color: var(--color-primary);
   box-shadow: var(--focus-ring);
 }
+
+/* 作答中的頁首：離開／進度／閱讀設定 併成一列 */
+.site-header.is-answering .brand-badge,
+.site-header.is-answering .user-chip { display: none; }
+.qh-leave,
+button.qh-center {
+  min-height: 44px;
+  padding: var(--space-1) var(--space-3);
+  background: var(--color-bg-card);
+  border: 2px solid var(--color-border-subtle);
+  border-radius: var(--radius-full);
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text-main);
+  cursor: pointer;
+  white-space: nowrap;
+}
+.qh-center {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  column-gap: var(--space-2);
+  font-weight: var(--font-weight-bold);
+  text-align: center;
+  line-height: 1.3;
+}
+.qh-below { padding-bottom: var(--space-2); }
+.qh-panel {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  max-height: 60vh;
+  overflow-y: auto;
+}
+.qh-panel .exam-question-grid { margin-top: var(--space-2); box-shadow: var(--shadow-hover); }

@@ -104,36 +104,8 @@
     if (last < text.length) parent.appendChild(document.createTextNode(text.slice(last)));
   }
 
-  function renderTop() {
-    var top = el('div', 'quiz-top-bar');
-    var chip = el('div', 'level-title-chip');
-    if (mode === 'mistakes') {
-      chip.innerHTML = ICONS.repeat + '<span style="margin-left: 6px;">錯題重練</span>';
-    } else if (mode === 'daily') {
-      chip.innerHTML = ICONS.target + '<span style="margin-left: 6px;">每日 3 分鐘挑戰</span>';
-    } else {
-      chip.innerHTML = ICONS.target + '<span style="margin-left: 6px;">' + level.category + ' · ' + level.subcategory + '（第 ' + level.index + ' 關）</span>';
-    }
-    top.appendChild(chip);
-
-    var pause = el('a', 'btn btn-outline quiz-pause-btn', '暫停離開');
-    pause.href = 'index.html';
-    top.appendChild(pause);
-    return top;
-  }
-
-  function renderProgress() {
-    var sec = el('div', 'quiz-progress-section');
-    var head = el('div', 'progress-header');
-    var done = results.length;
-
-    var pText = el('span', 'text-nowrap', (mode === 'daily' ? '今日進度：' : '關卡進度：') + (index + 1) + ' / ' + questions.length);
-    head.appendChild(pText);
-
-    var pct = Math.round(done / questions.length * 100);
-    var pRate = el('span', 'text-nowrap', '進行中（' + pct + '%）');
-    head.appendChild(pRate);
-    sec.appendChild(head);
+  function renderHeader() {
+    var center = el('div', null, (mode === 'daily' ? '今日 ' : '') + '第 ' + (index + 1) + ' / ' + questions.length + ' 題');
 
     var dots = el('div', 'progress-dots');
     questions.forEach(function (q, i) {
@@ -148,8 +120,12 @@
       var d = el('div', cls); d.title = title;
       dots.appendChild(d);
     });
-    sec.appendChild(dots);
-    return sec;
+
+    QuizNav.header({
+      leaveMessage: '確定要離開嗎？',
+      center: center,
+      below: dots
+    });
   }
 
   function renderQuestion() {
@@ -158,8 +134,7 @@
     answered = false;
     selectedOption = null;
     root.textContent = '';
-    root.appendChild(renderTop());
-    root.appendChild(renderProgress());
+    renderHeader();
 
     // 反向題橫幅：照 C4 定案文字，無多餘字眼
     if (reverse) {

@@ -201,48 +201,26 @@
     var answeredCount = Object.keys(userAnswers).length;
     var isCurrentAnswered = userAnswers[q.id] !== undefined;
 
-    // A. 頂部操作列
-    var topBar = el('div', 'quiz-top-bar');
-    var chip = el('div', 'level-title-chip');
-    chip.innerHTML = ICONS.target + '<span style="margin-left: 6px;">50 題全真模擬考</span>';
-    topBar.appendChild(chip);
-
-    var btnLeave = el('button', 'btn btn-outline quiz-pause-btn', '中途離開');
-    btnLeave.onclick = function () {
-      if (confirm('確定要離開本次模擬考嗎？未完成的作答將不會計分。')) {
-        renderIntroScreen();
-      }
-    };
-    topBar.appendChild(btnLeave);
-    root.appendChild(topBar);
-
-    // B. 進度與題號導覽區
-    var progSec = el('div', 'quiz-progress-section');
-    var pHead = el('div', 'progress-header');
-    pHead.appendChild(el('span', 'text-nowrap', '題目進度：' + (currentIndex + 1) + ' / ' + questions.length));
-    pHead.appendChild(el('span', 'text-nowrap', '已作答 ' + answeredCount + ' 題 (' + Math.round(answeredCount / questions.length * 100) + '%)'));
-    progSec.appendChild(pHead);
-
-    var barWrap = el('div', 'progress-bar-wrap');
-    var barFill = el('div', 'progress-bar-fill');
-    barFill.style.width = (answeredCount / questions.length * 100) + '%';
-    barWrap.appendChild(barFill);
-    progSec.appendChild(barWrap);
-
-    // 50 題跳轉網格摺疊按鈕
-    var toggleGridBtn = el('button', 'exam-grid-toggle');
-    toggleGridBtn.type = 'button';
-    toggleGridBtn.innerHTML = (showGrid ? ICONS.chevronUp : ICONS.chevronDown) +
-      '<span>' + (showGrid ? '收合題號列表' : '展開 50 題號列表（已答 ' + answeredCount + ' / 50）') + '</span>';
-    toggleGridBtn.onclick = function () {
+    // A. 頁首：離開、進度（點了展開 50 題號列表）、進度條
+    var center = el('button');
+    center.type = 'button';
+    center.setAttribute('aria-expanded', String(showGrid));
+    center.setAttribute('aria-label', '第 ' + (currentIndex + 1) + ' 題，已答 ' + answeredCount + ' 題，展開題號列表');
+    center.innerHTML = '<span class="text-nowrap">第 ' + (currentIndex + 1) + ' / ' + questions.length + ' 題</span>' +
+      '<span class="text-nowrap">已答 ' + answeredCount + (showGrid ? ' ▴' : ' ▾') + '</span>';
+    center.onclick = function () {
       showGrid = !showGrid;
       renderExamQuestion();
     };
-    progSec.appendChild(toggleGridBtn);
 
-    // 展開時渲染 50 格
+    var barWrap = el('div', 'progress-bar-track');
+    var barFill = el('div', 'progress-bar-fill');
+    barFill.style.width = (answeredCount / questions.length * 100) + '%';
+    barWrap.appendChild(barFill);
+
+    var grid = null;
     if (showGrid) {
-      var grid = el('div', 'exam-question-grid');
+      grid = el('div', 'exam-question-grid');
       questions.forEach(function (tq, idx) {
         var cell = el('button', 'exam-grid-cell');
         cell.type = 'button';
@@ -255,14 +233,19 @@
         }
         cell.onclick = function () {
           currentIndex = idx;
+          showGrid = false;
           renderExamQuestion();
         };
         grid.appendChild(cell);
       });
-      progSec.appendChild(grid);
     }
 
-    root.appendChild(progSec);
+    QuizNav.header({
+      leaveMessage: '確定要離開本次模擬考嗎？未完成的作答將不會計分。',
+      center: center,
+      below: barWrap,
+      panel: grid
+    });
 
     // C. 題目卡片
     var card = el('div', 'question-card');
@@ -455,7 +438,7 @@
         // 自動進下一題；最後一題停住，由學生自己交卷
         var shown = root.querySelector('.question-card');
         setTimeout(function () {
-          if (shown.isConnected && currentIndex < questions.length - 1) {
+          if (shown.isConnected && !showGrid && currentIndex < questions.length - 1) {
             currentIndex++;
             renderExamQuestion();
           }
@@ -510,8 +493,8 @@
 
     root.appendChild(actBar);
 
-    // 對齊題目卡上緣（題號列表展開時要看得到列表，不捲）
-    if (!showGrid) QuizNav.alignTop(root, card);
+    // 對齊題目卡上緣
+    QuizNav.alignTop(root, card);
   }
 
   // 4. 交卷結算
