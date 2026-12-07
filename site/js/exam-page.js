@@ -503,7 +503,7 @@
     if (currentIndex < questions.length - 1) btnNext.setAttribute('data-nav', 'next');
     actBar.appendChild(btnNext);
 
-    var btnSubmit = el('button', 'btn btn-accent exam-submit-btn', '交卷結算成績');
+    var btnSubmit = el('button', 'btn btn-accent exam-submit-btn', '交卷');
     btnSubmit.type = 'button';
     btnSubmit.onclick = submitExam;
     actBar.appendChild(btnSubmit);

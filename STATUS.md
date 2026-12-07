@@ -156,6 +156,7 @@
 | 2026-10-24 | Claude | C24 通過：影片題上線，全站 1,052 題、105 關；補上部署漏掉的 video_hazards.json | Jim：真機試影片關卡 → 學生試玩 |
 | 2026-10-25 | Claude Code | C25 審查 A9 闖關模式：解鎖規則（做完＝每題至少作答一次、舊紀錄自動解鎖、清單不受鎖）與路線 105 站無重複無遺漏、慶祝只出現一次且減動模式會關掉動畫、鎖定站點不能進入（modal 移除 href）均符合規格，未修改程式；game-test 69/69、e2e 38/38、check-screens 94/94 | Claude：驗收 |
 | 2026-12-07 | Claude Code | Jim 直接指定改畫面檔：換題對齊題目卡、自動下一題（模擬考一律跳；關卡答對才跳）、↑↓／空白鍵／←→ 鍵盤作答（新增 site/js/quiz-keys.js）；e2e 38/38、check-screens 94/94；尚未 push。頁首整合方案等 Jim 確認 | Jim：確認方案；Antigravity：知悉 quiz.js／exam-page.js／components.css 有改 |
+| 2026-12-07 | Claude Code | 手機（≤640px）下方固定列：模擬考上一題／下一題／交卷（按鈕文字改「交卷」），關卡確認送出／下一題；尚未 push | Jim：真機試 |
 
 ## 開工提示詞
 
