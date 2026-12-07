@@ -161,6 +161,7 @@
 | 2026-12-07 | Claude Code | 頁尾署名改「41 Studio」（Jim 指定，全部網站通用；design/ 樣板未改），首頁用完整版權聲明；尚未 push。訪客計數器等 Jim 選後端 | Jim：選計數器做法；Antigravity：design/ 頁尾可同步改名 |
 | 2026-12-07 | Claude Code | 首頁加訪客計數器：新建 Cloudflare Worker `41-studio-counter`（counter/，只存累計數字，之後其他網站可共用）、site/js/visits.js；版權聲明加「題目出自官方公開題庫」；已 push | Jim：開首頁確認人次 |
 | 2026-12-07 | Claude Code | 收工。做到：作答頁改版（頁首一列、自動下一題、鍵盤作答、手機下方固定列）、41 Studio 版權聲明、訪客計數器，皆已上線。卡在：無；iPhone 真機（自動跳題後是否朗讀、底部列是否被橫條擋住）未測 | Jim：下一步唯一要做的事＝用 iPhone 實測這兩點 |
+| 2026-12-07 | Claude Code | 頁尾「41 Studio」加連結、新增「這個網站怎麼做的？」（quiz.html 無頁尾，不加）；規則寫進全域 CLAUDE.md；尚未 push | Jim：回 push 上線 |
 
 ## 開工提示詞
 
