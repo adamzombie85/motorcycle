@@ -159,6 +159,7 @@
 | 2026-12-07 | Claude Code | 手機（≤640px）下方固定列：模擬考上一題／下一題／交卷（按鈕文字改「交卷」），關卡確認送出／下一題；尚未 push | Jim：真機試 |
 | 2026-12-07 | Claude Code | Jim 確認後完成頁首整合（作答中：← 離開／進度與題號列表／閱讀設定一列）；e2e 38/38、check-screens 94/94；本次 4 項畫面改動一起 push | Jim：真機試（含 iPhone 自動朗讀）；Antigravity：知悉畫面檔有改 |
 | 2026-12-07 | Claude Code | 頁尾署名改「41 Studio」（Jim 指定，全部網站通用；design/ 樣板未改），首頁用完整版權聲明；尚未 push。訪客計數器等 Jim 選後端 | Jim：選計數器做法；Antigravity：design/ 頁尾可同步改名 |
+| 2026-12-07 | Claude Code | 首頁加訪客計數器：新建 Cloudflare Worker `41-studio-counter`（counter/，只存累計數字，之後其他網站可共用）、site/js/visits.js；版權聲明加「題目出自官方公開題庫」；已 push | Jim：開首頁確認人次 |
 
 ## 開工提示詞
 
