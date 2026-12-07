@@ -270,6 +270,8 @@ async function main() {
   });
   await step('地圖', '做完第 1 站後回地圖 → 第 2 站打開（可點進答題）', async () => {
     await go('site/map.html');
+    // 結算頁較晚觸發的 load 事件會讓 go() 提早返回，要等到地圖站點真的畫出來
+    await waitFor(`return document.querySelectorAll('.map-road-station').length > 1`, 8000, '地圖站點');
     const s2Unlocked = await ev(`
       const stations = document.querySelectorAll('.map-road-station');
       return stations[1].getAttribute('data-unlocked') === 'true';
