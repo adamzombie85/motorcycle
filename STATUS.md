@@ -158,6 +158,7 @@
 | 2026-12-07 | Claude Code | Jim 直接指定改畫面檔：換題對齊題目卡、自動下一題（模擬考一律跳；關卡答對才跳）、↑↓／空白鍵／←→ 鍵盤作答（新增 site/js/quiz-keys.js）；e2e 38/38、check-screens 94/94；尚未 push。頁首整合方案等 Jim 確認 | Jim：確認方案；Antigravity：知悉 quiz.js／exam-page.js／components.css 有改 |
 | 2026-12-07 | Claude Code | 手機（≤640px）下方固定列：模擬考上一題／下一題／交卷（按鈕文字改「交卷」），關卡確認送出／下一題；尚未 push | Jim：真機試 |
 | 2026-12-07 | Claude Code | Jim 確認後完成頁首整合（作答中：← 離開／進度與題號列表／閱讀設定一列）；e2e 38/38、check-screens 94/94；本次 4 項畫面改動一起 push | Jim：真機試（含 iPhone 自動朗讀）；Antigravity：知悉畫面檔有改 |
+| 2026-12-07 | Claude Code | 頁尾署名改「41 Studio」（Jim 指定，全部網站通用；design/ 樣板未改），首頁用完整版權聲明；尚未 push。訪客計數器等 Jim 選後端 | Jim：選計數器做法；Antigravity：design/ 頁尾可同步改名 |
 
 ## 開工提示詞
 

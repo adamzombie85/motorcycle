@@ -432,7 +432,7 @@
     var footerSheet = el('div');
     footerSheet.style.cssText = 'text-align: center; border-top: 2px dashed var(--color-primary-200); padding-top: var(--space-5); margin-top: var(--space-6); font-size: var(--font-size-sm); color: var(--color-text-muted);';
     footerSheet.innerHTML =
-      '<p>© 2026 41 研究室｜版權所有 · 機車駕照筆試新制學習系統</p>' +
+      '<p>© 2026 41 Studio｜版權所有 · 機車駕照筆試新制學習系統</p>' +
       '<p style="margin-top: 4px;">本學習報告適合以直式長圖分享給老師或家長</p>';
     sheet.appendChild(footerSheet);
 
