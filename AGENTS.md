@@ -42,7 +42,7 @@
 - 純靜態 HTML／CSS／JavaScript，不用建置工具；RWD，手機和平板優先
 - 圖表用 Chart.js；部署到 GitHub Pages（repo：motorcycle）
 - 後端：**Firebase**（免費 Spark 方案）
-  - 登入：Firebase Authentication 的 Google 登入，**任何 Google 帳號都可以**（不限學校網域），但一定要登入才能練習
+  - 登入：Firebase Authentication 的 Google 登入，**任何 Google 帳號都可以**（不限學校網域），**登入不強制**：沒登入也能練習（紀錄只存在這台裝置），登入後才跨裝置保存（2026-12-08 Jim 決定）
   - 資料：Firestore。學生只能讀寫自己的資料；**只有管理者（Jim，`adamzombie85@gmail.com`）可以讀全部學生的資料**。安全規則判斷管理者時，要同時檢查 email 和 `email_verified == true`
   - 為了省讀取次數，每位學生要有一份「摘要」文件，管理者頁讀摘要，不要讀每一筆作答
   - 只存必要資料：Google 帳號、班級座號（選填）、作答紀錄

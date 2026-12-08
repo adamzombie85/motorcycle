@@ -120,6 +120,17 @@ const U1 = { uid: 'u1', email: 'a@example.com', emailVerified: true, displayName
     await signIn(U1); const before = JSON.stringify(data['users/u1/answers/2026-10']); Store.resetMe(); eq(Store.getAnswerLog(), []); eq(JSON.stringify(data['users/u1/answers/2026-10']), before);
   });
 
+  await t('舊裝置登入：已清掉的錯題不會跑回來', async () => {
+    const U4 = { uid: 'u4', email: 'd@example.com', emailVerified: true }, q = qs[7].id;
+    await SF.signOut(); await wait(10); wipeLocal(); await signIn(U4);
+    at('2026-11-10'); Store.recordAnswer(q, false); await SF.flushNow();
+    const old = Object.assign({}, store);            // 平板停在這個狀態
+    at('2026-11-11'); Store.recordAnswer(q, true); at('2026-11-11', 13); Store.recordAnswer(q, true); await SF.flushNow();
+    await SF.signOut(); await wait(10); wipeLocal(); Object.assign(store, old);
+    await signIn(U4);
+    eq(Store.getMistakeIds(), []); eq(Store.getSrs()[q].kind, 'grad'); eq(JSON.parse(data['users/u4/data/mistakes'].json), {});
+  });
+
   console.log('\n通過 ' + pass + '，失敗 ' + fail);
   process.exit(fail ? 1 : 0);
 })();

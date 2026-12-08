@@ -26,6 +26,7 @@
   var lastUid = null;
   var dirty = {};                 // 還沒傳上去的項目 { 'answers': true, 'mistakes': true, 'doc:daily': true, ... }
   var timer = null, flushing = false, authCbs = [];
+  var pulled = false;             // 還沒把雲端併回本機前不補傳，避免舊裝置蓋掉雲端
   var readyResolve, ready = new Promise(function (r) { readyResolve = r; });
 
   /* ---------- 小工具 ---------- */
@@ -68,7 +69,7 @@
   function online() { return typeof navigator === 'undefined' || navigator.onLine !== false; }
 
   function flush() {
-    if (!user || flushing || !online() || !Object.keys(dirty).length) return Promise.resolve(false);
+    if (!user || !pulled || flushing || !online() || !Object.keys(dirty).length) return Promise.resolve(false);
     flushing = true;
     var names = Object.keys(dirty), jobs = [];
     var FV = fb.firestore.FieldValue;
@@ -156,11 +157,15 @@
       var cloudAt = {}; rec.attempts.forEach(function (a) { cloudAt[a.levelId + '@' + a.date] = true; });
       if (Store.getAttempts().some(function (a) { return !cloudAt[a.levelId + '@' + a.date]; })) { lsSet(syncedKey() + ':attempts', 0); dirty.attempts = true; }
       ['mistakes', 'srs'].forEach(function (n) { dirty[n] = true; });
+      // 其他資料（徽章、角色…）併完後一起回寫雲端
+      Object.keys(Store.exportMe().data.docs).forEach(function (n) { dirty['doc:' + n] = true; });
       saveDirty();
+      pulled = true;
     });
   }
 
   function onUser(u) {
+    pulled = false;
     if (!u) {
       user = null;
       if (lastUid && Store.getStudent() === lastUid) Store.logout();   // 登出後不要留著上一位的代號
@@ -223,7 +228,10 @@
     auth = fb.auth(); db = fb.firestore();
     Store.setBackend(backend);
     if (typeof window.addEventListener === 'function') {
-      window.addEventListener('online', function () { flush(); });
+      window.addEventListener('online', function () {
+        if (user && !pulled) pull().then(flush).catch(function () {});
+        else flush();
+      });
       window.addEventListener('pagehide', function () { flush(); });
       if (typeof document !== 'undefined') document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flush(); });
     }

@@ -62,6 +62,42 @@
       srs: read(pre + 'srs', {}), docs: docs
     };
   }
+  // 錯題庫／複習日期的規則：依一次作答更新 m、srs（recordAnswer 和合併重算共用）
+  function applyAnswer(m, srs, qid, correct, today) {
+    var wasIn = Object.prototype.hasOwnProperty.call(m, qid);
+    var res = { inMistakes: false, streak: 0, cleared: false, added: false, graduated: false };
+    if (!correct) {
+      m[qid] = 0;
+      srs[qid] = { kind: 'mistake', due: addDays(today, 1) };
+      res.inMistakes = true; res.added = !wasIn;
+    } else if (wasIn) {
+      m[qid] += 1;
+      if (m[qid] >= window.Store.MISTAKE_CLEAR_STREAK) {
+        delete m[qid];
+        srs[qid] = { kind: 'grad', due: addDays(today, 7) };
+        res.cleared = true;
+      } else {
+        srs[qid] = { kind: 'mistake', due: addDays(today, 3) };
+        res.inMistakes = true; res.streak = m[qid];
+      }
+    } else if (srs[qid] && srs[qid].kind === 'grad') {
+      delete srs[qid];
+      res.graduated = true;
+    }
+    return res;
+  }
+  // 合併兩台裝置後，用「合在一起的作答紀錄」照時間重算有作答過的題目，舊裝置的狀態才不會蓋掉新的
+  function replaySchedule() {
+    var log = window.Store.getAnswerLog().slice().sort(function (a, b) { return a.ts - b.ts; });
+    if (!log.length) return;
+    var m = read(userKey('mistakes'), {}), srs = read(userKey('srs'), {});
+    var before = JSON.stringify([m, srs]);
+    log.forEach(function (r) { delete m[r.qid]; delete srs[r.qid]; });
+    log.forEach(function (r) { applyAnswer(m, srs, r.qid, r.correct, dateStr(r.ts)); });
+    if (JSON.stringify([m, srs]) === before) return;
+    write(userKey('mistakes'), m);
+    write(userKey('srs'), srs);
+  }
   // 把一份紀錄合併進目前使用者：作答、練習去重後相加；其他以「目前已有的為準，沒有才補」。
   // 徽章取聯集（日期取較早）；cleanedUp 取 or。
   function mergeRecord(rec) {
@@ -79,6 +115,7 @@
       Object.keys(add).forEach(function (k) { if (!Object.prototype.hasOwnProperty.call(cur, k)) { cur[k] = add[k]; n++; } });
       if (n) { write(userKey(name), cur); out[name] = n; }
     });
+    replaySchedule();
     Object.keys(rec.docs || {}).forEach(function (name) {
       var cur = S.getDoc(name, null), add = rec.docs[name], next = cur;
       if (add === null || add === undefined) return;
@@ -190,28 +227,7 @@
       var m = read(userKey('mistakes'), {});
       var srs = read(userKey('srs'), {});
       var hadAny = Object.keys(m).length > 0;
-      var wasIn = Object.prototype.hasOwnProperty.call(m, qid);
-      var res;
-      if (!correct) {
-        m[qid] = 0;
-        srs[qid] = { kind: 'mistake', due: addDays(today, 1) };
-        res = { inMistakes: true, streak: 0, cleared: false, added: !wasIn, graduated: false };
-      } else if (wasIn) {
-        m[qid] += 1;
-        if (m[qid] >= window.Store.MISTAKE_CLEAR_STREAK) {
-          delete m[qid];
-          srs[qid] = { kind: 'grad', due: addDays(today, 7) };
-          res = { inMistakes: false, streak: 0, cleared: true, added: false, graduated: false };
-        } else {
-          srs[qid] = { kind: 'mistake', due: addDays(today, 3) };
-          res = { inMistakes: true, streak: m[qid], cleared: false, added: false, graduated: false };
-        }
-      } else if (srs[qid] && srs[qid].kind === 'grad') {
-        delete srs[qid];
-        res = { inMistakes: false, streak: 0, cleared: false, added: false, graduated: true };
-      } else {
-        res = { inMistakes: false, streak: 0, cleared: false, added: false, graduated: false };
-      }
+      var res = applyAnswer(m, srs, qid, !!correct, today);
       write(userKey('mistakes'), m);
       write(userKey('srs'), srs);
       if (hadAny && !Object.keys(m).length) window.Store.setDoc('cleanedUp', true);
