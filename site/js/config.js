@@ -4,10 +4,10 @@
 (function () {
   if (window.APP_CONFIG) return;   // 頁面已經載入過
   var cfg = window.APP_CONFIG = {
-    BACKEND: 'local',              // 'local' | 'cloud'
+    BACKEND: 'cloud',              // 'local' | 'cloud'
     CLOUD: {
       apiUrl: 'https://moto-member-api.adamzombie85.workers.dev',
-      googleClientId: ''
+      googleClientId: '899013128415-2krkpcb756mrl22nrcigj47fjjf7coie.apps.googleusercontent.com'
     }
   };
   // BACKEND 是 cloud 時，在頁面解析階段補載 store-cloud.js（這樣不用改每一頁的 HTML）

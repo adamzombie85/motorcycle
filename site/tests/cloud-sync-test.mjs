@@ -104,10 +104,10 @@ await t('不同帳號互相看不到；訪客紀錄匯入', async () => {
   const d = await login('u2', g.store);
   eq(d.Store.getAnswerLog().length, 0); eq(d.StoreCloud.hasGuestRecord(), true); d.StoreCloud.importGuest(); await d.StoreCloud.flushNow(); eq(count('u2'), 1);
 });
-await t('班級座號只存短字串；登出不留代號', async () => {
+await t('班級座號只存短字串；登出後回到訪客', async () => {
   await phone.StoreCloud.setProfile({ className: 'x'.repeat(50), seat: '12' });
   eq(await phone.StoreCloud.getProfile(), { className: 'xxxxxxxxxx', seat: '12' });
-  await phone.StoreCloud.signOut(); eq(phone.Store.getStudent(), null); eq(phone.StoreCloud.getUser(), null);
+  await phone.StoreCloud.signOut(); eq(phone.Store.getStudent(), 'guest'); eq(phone.StoreCloud.getUser(), null);
 });
 console.log('\n通過 ' + pass + '，失敗 ' + fail);
 process.exit(fail ? 1 : 0);

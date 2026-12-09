@@ -155,6 +155,7 @@
     if (user && Store.getStudent() === user.uid) Store.logout();
     session = null; user = null; dirty = {}; pulled = false;
     try { localStorage.removeItem(SESSION); } catch (e) {}
+    if (!Store.getStudent()) Store.setStudent('guest');
     fire();
   }
   function sync() {
@@ -227,5 +228,8 @@
   // stats／game 等引擎在這支之後才載入，等頁面解析完再同步
   var parsed = typeof document !== 'undefined' && document.readyState === 'loading'
     ? new Promise(function (r) { document.addEventListener('DOMContentLoaded', r); }) : Promise.resolve();
-  parsed.then(finishRedirect).then(sync).then(function () { done = true; fire(); readyResolve(true); });
+  // 沒登入時和本機模式一樣用「訪客」；題庫載入後才通知畫面（畫面重畫時需要題庫）
+  if (!user && !Store.getStudent()) Store.setStudent('guest');
+  function dataReady() { return window.Data && Data.load ? Data.load().catch(function () {}) : Promise.resolve(); }
+  parsed.then(finishRedirect).then(dataReady).then(sync).then(function () { done = true; fire(); readyResolve(true); });
 })();
