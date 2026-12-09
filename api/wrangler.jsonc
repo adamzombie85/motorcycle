@@ -1,0 +1,9 @@
+{
+  "name": "moto-member-api",
+  "main": "worker.mjs",
+  "compatibility_date": "2026-11-01",
+  "workers_dev": true,
+  // Google 用戶端 ID（可公開）。填好後在這個資料夾跑 npx wrangler deploy
+  "vars": { "GOOGLE_CLIENT_ID": "" },
+  "d1_databases": [{ "binding": "DB", "database_name": "moto-members", "database_id": "c0f62a4e-9072-4512-beda-da4171ee370d" }]
+}

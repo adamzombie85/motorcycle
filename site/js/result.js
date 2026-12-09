@@ -294,7 +294,7 @@
     var ctx = out.getContext('2d');
     ctx.fillStyle = '#FFFFFF'; ctx.fillRect(0, 0, w, h);
     var sCode = Store.getStudent();
-    var sDisplay = (!sCode || sCode === 'guest') ? '訪客' : sCode;
+    var sDisplay = window.AuthUI ? AuthUI.displayName() : ((!sCode || sCode === 'guest') ? '訪客' : sCode);
     ctx.fillText('機車筆試好過關 學習圖表（' + sDisplay + '）', pad, 56);
     var y = titleH;
     canvases.forEach(function (c) {

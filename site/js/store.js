@@ -18,7 +18,7 @@
       return raw === null ? fallback : JSON.parse(raw);
     } catch (e) { return fallback; }
   }
-  // 儲存後端：預設 local（只有 localStorage）。BACKEND='firebase' 時，store-firebase.js 會用 Store.setBackend
+  // 儲存後端：預設 local（只有 localStorage）。BACKEND='cloud' 時，store-cloud.js 會用 Store.setBackend
   // 掛上一個後端，每次使用者資料寫入本機後會通知它（write-behind：本機永遠是先寫、先讀的那一份）。
   var backend = { name: 'local' };
   var muted = false;   // 套用遠端資料時暫停通知，避免來回同步

@@ -11,7 +11,7 @@
 | 角色 | 工具 | 負責 | 不做 |
 |---|---|---|---|
 | 大腦／資料 | Claude（Cowork 對話） | 規劃、題庫資料化、概念卡內容、寫任務單 | 不寫網站程式 |
-| 引擎工程 | Claude Code | `site/js/` 的引擎模組：data.js、store.js、stats.js、game.js；之後的 Firebase 與安全規則 | 不做畫面；不改題目內容與答案 |
+| 引擎工程 | Claude Code | `site/js/` 的引擎模組：data.js、store.js、stats.js、game.js；會員後端 api/ 與權限檢查 | 不做畫面；不改題目內容與答案 |
 | 設計＋畫面工程 | Antigravity（Gemini） | `design/` 設計系統；`site/` 的畫面：*.html、css/、頁面程式（home.js、quiz.js、result.js、levels.js、mistakes.js 及新增頁面）；多種手機寬度的瀏覽器測試；交叉審查 Claude Code 的引擎程式 | 不改引擎模組（只呼叫它們的函式）；不改題庫 |
 | 美術 | Gemini App（Jim 手動操作） | 依 `assets-spec.md` 產圖 | 不畫交通標誌、標線 |
 | 調度／決策 | Jim | 每階段確認、在 AI 之間交接 | — |
@@ -41,9 +41,9 @@
 ## 技術規格
 - 純靜態 HTML／CSS／JavaScript，不用建置工具；RWD，手機和平板優先
 - 圖表用 Chart.js；部署到 GitHub Pages（repo：motorcycle）
-- 後端：**Firebase**（免費 Spark 方案）
-  - 登入：Firebase Authentication 的 Google 登入，**任何 Google 帳號都可以**（不限學校網域），**登入不強制**：沒登入也能練習（紀錄只存在這台裝置），登入後才跨裝置保存（2026-12-08 Jim 決定）
-  - 資料：Firestore。學生只能讀寫自己的資料；**只有管理者（Jim，`adamzombie85@gmail.com`）可以讀全部學生的資料**。安全規則判斷管理者時，要同時檢查 email 和 `email_verified == true`
+- 後端：**Cloudflare Workers＋D1**（免費方案；`api/`，主人是 Claude Code；2026-12-09 Jim 決定取代 Firebase）
+  - 登入：Google 帳號登入，**任何 Google 帳號都可以**（不限學校網域），**登入不強制**：沒登入也能練習（紀錄只存在這台裝置），登入後才跨裝置保存（2026-12-08 Jim 決定）
+  - 資料：D1。學生只能讀寫自己的資料（身分一律由後端驗證）；**只有管理者（Jim，`adamzombie85@gmail.com`）可以看全部學生的資料**（目前從 Cloudflare 後台看）
   - 為了省讀取次數，每位學生要有一份「摘要」文件，管理者頁讀摘要，不要讀每一筆作答
   - 只存必要資料：Google 帳號、班級座號（選填）、作答紀錄
   - 學生可以下載自己的「學習成果報告」圖片，分享給老師

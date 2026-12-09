@@ -297,7 +297,7 @@
       studentCode = 'guest';
       Store.setStudent('guest');
     }
-    var studentDisplay = studentCode === 'guest' ? '訪客' : studentCode;
+    var studentDisplay = window.AuthUI ? AuthUI.displayName() : (studentCode === 'guest' ? '訪客' : studentCode);
 
     var userChip = document.getElementById('user-chip');
     if (userChip) userChip.textContent = studentDisplay;
@@ -324,4 +324,5 @@
   }
 
   init();
+  document.addEventListener('moto-auth-ready', init);
 })();

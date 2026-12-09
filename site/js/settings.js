@@ -368,7 +368,7 @@
         var url = URL.createObjectURL(blob);
         var a = document.createElement('a');
         a.href = url;
-        a.download = 'moto-record-' + (data.student || 'guest') + '-' + (data.exportedAt || new Date().toISOString()).slice(0, 10) + '.json';
+        a.download = 'moto-record-' + (window.AuthUI && AuthUI.isSignedIn() ? 'account' : (data.student || 'guest')) + '-' + (data.exportedAt || new Date().toISOString()).slice(0, 10) + '.json';
         document.body.appendChild(a); a.click(); document.body.removeChild(a);
         URL.revokeObjectURL(url);
       } catch (err) {

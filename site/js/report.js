@@ -26,9 +26,13 @@
     if (text !== undefined && text !== null) e.textContent = text;
     return e;
   }
+  function escapeHtml(value) {
+    return String(value).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
+  }
 
   // 取得學生安全稱呼（保護隱私：絕不顯示 email）
   function getStudentDisplayName() {
+    if (window.AuthUI && window.APP_CONFIG && APP_CONFIG.BACKEND === 'cloud' && APP_CONFIG.FIREBASE && APP_CONFIG.FIREBASE.apiKey) return AuthUI.displayName();
     var profile = null;
     try {
       profile = Store.getDoc('profile', null);
@@ -175,7 +179,7 @@
     var studentMeta = el('div', 'report-student-meta');
     studentMeta.innerHTML =
       '<span style="display: inline-flex; align-items: center; gap: 4px;">' +
-        ICONS.user + '<span>學生：' + studentName + '</span>' +
+        ICONS.user + '<span>學生：' + escapeHtml(studentName) + '</span>' +
       '</span>' +
       '<span style="display: inline-flex; align-items: center; gap: 4px;">' +
         ICONS.calendar + '<span>統計日期：' + todayStr + '</span>' +
@@ -571,7 +575,7 @@
       renderReportSheet(root, illus);
     }
 
-    setupDownloadAction();
+    if (!init.actionsReady) { setupDownloadAction(); init.actionsReady = true; }
   }
 
   // 等候題庫資料就緒後渲染
@@ -580,4 +584,5 @@
   } else {
     document.addEventListener('DOMContentLoaded', init);
   }
+  document.addEventListener('moto-auth-ready', init);
 })();
