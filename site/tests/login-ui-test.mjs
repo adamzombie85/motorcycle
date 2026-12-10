@@ -81,12 +81,12 @@ async function main() {
   for (const m of ['Page.enable', 'Runtime.enable', 'Log.enable']) await send(m);
   await send('Page.addScriptToEvaluateOnNewDocument', { source: `
     window.APP_CONFIG={BACKEND:'cloud',CLOUD:{apiUrl:'http://fake',googleClientId:'fake'}};
-    window.fake={user:sessionStorage.getItem('test-signed-in')?{uid:'SECRET_UID'}:null, profile:{className:'',seat:''}, callbacks:[], imported:false, guest:true};
+    window.fake={user:sessionStorage.getItem('test-signed-in')?{uid:'SECRET_UID'}:null, profile:JSON.parse(sessionStorage.getItem('test-profile')||'{"nickname":"","className":"301","seat":"12"}'), callbacks:[], imported:false, guest:true};
     var resolveReady;
     window.StoreCloud={ready:new Promise(r=>resolveReady=r),getUser:()=>fake.user,
       onAuthChange:fn=>fake.callbacks.push(fn),signIn:()=>{fake.user={uid:'SECRET_UID'};sessionStorage.setItem('test-signed-in','1');fake.callbacks.forEach(fn=>fn());return Promise.resolve()},
       signOut:()=>{fake.user=null;sessionStorage.removeItem('test-signed-in');fake.callbacks.forEach(fn=>fn());return Promise.resolve()},
-      getProfile:()=>Promise.resolve(fake.profile),setProfile:p=>{fake.profile=p;return Promise.resolve()},
+      getProfile:()=>Promise.resolve(fake.profile),setProfile:p=>{fake.profile=p;sessionStorage.setItem('test-profile',JSON.stringify(p));return Promise.resolve()},
       hasGuestRecord:()=>fake.guest,importGuest:()=>{fake.imported=true;fake.guest=false;return true}};
     window.fakeReady=()=>resolveReady(true);
   ` });
@@ -110,29 +110,38 @@ async function main() {
     await ev(`fakeReady();return 1`); await sleep(100);
     if(await ev(`return document.getElementById('btn-google-login').disabled`)) throw Error('ready button');
     for (const width of [360,1024]) {
-      await shot(width,'t002_login_'+width+'.png');
+      await shot(width,'t003_guest_'+width+'.png');
       const layout=await ev(`return {scroll:document.documentElement.scrollWidth,viewport:innerWidth,centers:[...document.querySelectorAll('.nav-bar > *')].filter(e=>getComputedStyle(e).display!=='none').map(e=>{let r=e.getBoundingClientRect();return Math.round(r.top+r.height/2)})}`);
       if(layout.scroll>layout.viewport || Math.max(...layout.centers)-Math.min(...layout.centers)>3) throw Error('header layout '+width+' '+JSON.stringify(layout));
     }
     await ev(`document.getElementById('btn-google-login').click();return 1`);await sleep(150);
-    if(!(await ev(`return !document.getElementById('login-profile').hidden`))) throw Error('profile missing');
-    await ev(`document.getElementById('btn-skip-profile').click();return 1`);await sleep(50);
+    if(!(await ev(`return !document.getElementById('login-profile').hidden && document.getElementById('login-class').value==='301'`))) throw Error('old account profile missing');
+    await shot(360,'t003_form_360.png');
+    if(!(await ev(`return document.getElementById('btn-save-profile').disabled && !document.getElementById('btn-skip-profile')`))) throw Error('empty nickname not blocked');
+    const count=await ev(`const n=document.getElementById('login-nickname');n.dispatchEvent(new CompositionEvent('compositionstart'));n.value='阿明';n.dispatchEvent(new Event('input',{bubbles:true}));n.dispatchEvent(new CompositionEvent('compositionend'));return document.getElementById('login-nickname-count').textContent`);
+    if(count!=='2/10') throw Error('IME count '+count);
+    if(!(await ev(`const n=document.getElementById('login-nickname');n.value='一二三四五六七八九十甲';n.dispatchEvent(new Event('input',{bubbles:true}));return document.getElementById('btn-save-profile').disabled && document.getElementById('login-nickname-count').textContent==='11/10'`))) throw Error('overlong nickname not blocked');
+    await ev(`const n=document.getElementById('login-nickname');n.value='測試同學一二三四五六';n.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('login-profile').requestSubmit();return 1`);await sleep(100);
     if(!(await ev(`return !document.getElementById('login-import').hidden`))) throw Error('import missing');
     await ev(`document.getElementById('btn-import-guest').click();return 1`);await sleep(100);
     if(!(await ev(`return fake.imported && document.getElementById('login-dialog').hidden && !document.body.innerText.includes('SECRET_UID')`))) throw Error('import or uid');
     await ev(`document.getElementById('btn-google-login').click();return 1`);
-    if(!(await ev(`return !document.getElementById('login-menu').hidden`))) throw Error('menu');
-    await ev(`fake.profile={className:'301',seat:'12'};document.getElementById('btn-google-logout').click();return 1`);await sleep(100);
-    await ev(`document.getElementById('btn-google-login').click();return 1`);await sleep(150);
-    if(!(await ev(`return document.getElementById('btn-google-login').textContent==='301 班 12 號'`))) throw Error('profile status');
-    await shot(360,'t002_signedin_360.png');
+    if(!(await ev(`return !document.getElementById('login-menu').hidden && document.getElementById('login-menu-name').textContent==='測試同學一二三四五六'`))) throw Error('full nickname missing');
+    await shot(360,'t003_nickname_360.png');
+    const signedLayout=await ev(`return {scroll:document.documentElement.scrollWidth,viewport:innerWidth,centers:[...document.querySelectorAll('.nav-bar > *')].filter(e=>getComputedStyle(e).display!=='none').map(e=>{let r=e.getBoundingClientRect();return Math.round(r.top+r.height/2)})}`);
+    if(signedLayout.scroll>signedLayout.viewport || Math.max(...signedLayout.centers)-Math.min(...signedLayout.centers)>3) throw Error('signed header layout '+JSON.stringify(signedLayout));
+    await shot(1024,'t003_nickname_1024.png');
+    await ev(`document.getElementById('btn-edit-profile').click();return 1`);
+    if(!(await ev(`return !document.getElementById('login-profile').hidden && document.getElementById('login-nickname').value==='測試同學一二三四五六'`))) throw Error('edit profile');
+    await ev(`const n=document.getElementById('login-nickname');n.value='小明';n.dispatchEvent(new Event('input',{bubbles:true}));document.getElementById('login-profile').requestSubmit();return 1`);await sleep(100);
+    if(!(await ev(`return document.getElementById('btn-google-login').textContent==='小明'`))) throw Error('nickname update');
     await send('Page.navigate',{url:base+'/site/report.html'});
-    for (let i=0;i<40;i++) { if (await ev(`return !!document.querySelector('.site-header #btn-google-login')`)) break; await sleep(200); }
+    for (let i=0;i<50;i++) { if (await ev(`return location.pathname.endsWith('/report.html') && !!document.querySelector('.site-header #btn-google-login')`)) break; await sleep(200); }
     await ev(`fakeReady();return 1`);await sleep(100);
-    if(!(await ev(`return document.querySelector('.site-header #btn-google-login').textContent==='已登入' && !document.body.innerText.includes('SECRET_UID')`))) throw Error('other page status');
+    if(!(await ev(`return document.querySelector('.site-header #btn-google-login').textContent==='小明' && !document.body.innerText.includes('SECRET_UID')`))) throw Error('other page status');
     await ev(`document.getElementById('btn-google-login').click();document.getElementById('btn-google-logout').click();return 1`);await sleep(100);
     if(!(await ev(`return document.getElementById('btn-google-login').textContent==='登入' && !document.body.innerText.includes('SECRET_UID')`))) throw Error('logout');
-    console.log('假雲端：未登入練習、ready、登入、跳過、匯入、跨頁身分、登出、uid 隱藏皆通過；頁首 360／1024 同列。');
+    console.log('假雲端：舊帳號補暱稱、空白／超長擋下、輸入法字數、匯入、修改、跨頁顯示、登出皆通過；頁首 360／1024 同列。');
   } finally {ws.close();cleanup();}
 }
 main().catch(e=>{console.error(e);process.exitCode=1});

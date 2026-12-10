@@ -40,31 +40,6 @@
     </div>
   </main>
 
-  <div class="login-dialog-backdrop" id="login-dialog" hidden>
-    <div class="login-dialog" role="dialog" aria-modal="true" aria-label="登入設定">
-      <form id="login-profile" hidden>
-        <h2>班級和座號</h2>
-        <p>可以先跳過，之後再填。</p>
-        <label for="login-class">班級（選填）</label>
-        <input id="login-class" name="className" maxlength="10" autocomplete="off">
-        <label for="login-seat">座號（選填）</label>
-        <input id="login-seat" name="seat" maxlength="10" inputmode="numeric" autocomplete="off">
-        <div class="login-actions">
-          <button type="submit" class="btn btn-primary" id="btn-save-profile">儲存</button>
-          <button type="button" class="btn btn-secondary" id="btn-skip-profile">先跳過</button>
-        </div>
-      </form>
-      <div id="login-import" hidden>
-        <h2>匯入這台裝置的練習紀錄？</h2>
-        <p>匯入後，這些紀錄會合併到帳號。</p>
-        <div class="login-actions">
-          <button type="button" class="btn btn-primary" id="btn-import-guest">匯入紀錄</button>
-          <button type="button" class="btn btn-secondary" id="btn-skip-import">先不要</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
   <footer class="site-footer">
     <div class="app-container">
       <p>© 2026 <a href="https://41-studio.adamzombie85.workers.dev/#street" target="_blank" rel="noopener">41 Studio</a> 版權所有，未經同意請勿轉載或使用本站內容。題目出自官方公開題庫。</p>

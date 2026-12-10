@@ -12,10 +12,25 @@
   var header = document.querySelector('.site-header');
   var nav = header && header.querySelector('.nav-bar');
   var chipContainer = document.querySelector('.user-chip');
-  var dialog = document.getElementById('login-dialog');
+  var dialog = null;
   var message = null, trigger = null, menu = null;
 
   if (enabled && nav) {
+    dialog = document.createElement('div');
+    dialog.id = 'login-dialog';
+    dialog.className = 'login-dialog-backdrop';
+    dialog.hidden = true;
+    dialog.innerHTML = '<div class="login-dialog" role="dialog" aria-modal="true" aria-label="登入設定">' +
+      '<form id="login-profile" hidden><h2>設定暱稱</h2><p>班級、座號可以不填。</p>' +
+      '<label for="login-nickname">暱稱（必填）</label><input id="login-nickname" name="nickname" maxlength="10" autocomplete="nickname" required aria-describedby="login-nickname-count login-nickname-error">' +
+      '<p id="login-nickname-count" aria-live="polite">0/10</p><p id="login-nickname-error" role="alert" hidden>請輸入暱稱。</p>' +
+      '<label for="login-class">班級（選填）</label><input id="login-class" name="className" maxlength="10" autocomplete="off">' +
+      '<label for="login-seat">座號（選填）</label><input id="login-seat" name="seat" maxlength="10" inputmode="numeric" autocomplete="off">' +
+      '<div class="login-actions"><button type="submit" class="btn btn-primary" id="btn-save-profile" disabled>儲存</button></div></form>' +
+      '<div id="login-import" hidden><h2>匯入這台裝置的練習紀錄？</h2><p>匯入後，這些紀錄會合併到帳號。</p>' +
+      '<div class="login-actions"><button type="button" class="btn btn-primary" id="btn-import-guest">匯入紀錄</button>' +
+      '<button type="button" class="btn btn-secondary" id="btn-skip-import">先不要</button></div></div></div>';
+    document.body.appendChild(dialog);
     var controls = document.createElement('div');
     controls.className = 'login-header-controls';
     trigger = document.createElement('button');
@@ -32,6 +47,11 @@
     var menuName = document.createElement('p');
     menuName.id = 'login-menu-name';
     menu.appendChild(menuName);
+    var editProfile = document.createElement('button');
+    editProfile.type = 'button';
+    editProfile.id = 'btn-edit-profile';
+    editProfile.textContent = '修改暱稱與班級座號';
+    menu.appendChild(editProfile);
     var signOut = document.createElement('button');
     signOut.type = 'button';
     signOut.id = 'btn-google-logout';
@@ -49,9 +69,7 @@
 
   function displayName() {
     if (enabled && current) {
-      if (profile && (profile.className || profile.seat)) {
-        return [profile.className ? profile.className + ' 班' : '', profile.seat ? profile.seat + ' 號' : ''].filter(Boolean).join(' ');
-      }
+      if (profile && profile.nickname) return profile.nickname;
       return '已登入';
     }
     if (enabled) return '訪客';
@@ -87,6 +105,13 @@
     dialog.hidden = false;
     document.getElementById('login-profile').hidden = view !== 'profile';
     document.getElementById('login-import').hidden = view !== 'import';
+    if (view === 'profile') {
+      document.getElementById('login-nickname').value = profile && profile.nickname || '';
+      document.getElementById('login-class').value = profile && profile.className || '';
+      document.getElementById('login-seat').value = profile && profile.seat || '';
+      updateNickname();
+      document.getElementById('login-nickname').focus();
+    }
   }
   function importStep() {
     if (cloud.hasGuestRecord()) openDialog('import');
@@ -100,11 +125,9 @@
       profile = p;
       renderPanel();
       document.dispatchEvent(new Event('moto-auth-ready'));
-      if (home) {
-        if (!p.className && !p.seat && !localStorage.getItem('moto:profile-seen:' + current.uid)) openDialog('profile');
-        else importStep();
-      }
-    }).catch(function () { say('班級資料暫時無法載入。'); if (home) importStep(); });
+      if (!p.nickname) openDialog('profile');
+      else if (home) importStep();
+    }).catch(function () { say('個人資料暫時無法載入。'); });
   }
   function onAuth() {
     current = cloud.getUser();
@@ -151,21 +174,33 @@
   document.addEventListener('keydown', function (event) {
     if (event.key === 'Escape' && menu && !menu.hidden) { closeMenu(); trigger.focus(); }
   });
-  if (!home) return;
+  document.getElementById('btn-edit-profile').addEventListener('click', function () {
+    closeMenu();
+    openDialog('profile');
+  });
+  var nicknameInput = document.getElementById('login-nickname');
+  function updateNickname() {
+    var length = Array.from(nicknameInput.value).length;
+    document.getElementById('login-nickname-count').textContent = length + '/10';
+    document.getElementById('btn-save-profile').disabled = !nicknameInput.value.trim() || length > 10;
+    document.getElementById('login-nickname-error').hidden = !!nicknameInput.value.trim() && length <= 10;
+    document.getElementById('login-nickname-error').textContent = length > 10 ? '暱稱最多 10 字。' : '請輸入暱稱。';
+  }
+  nicknameInput.addEventListener('input', updateNickname);
+  nicknameInput.addEventListener('compositionend', updateNickname);
   document.getElementById('login-profile').addEventListener('submit', function (event) {
     event.preventDefault();
+    updateNickname();
+    if (!nicknameInput.value.trim() || Array.from(nicknameInput.value).length > 10) return;
     var button = document.getElementById('btn-save-profile');
     button.disabled = true;
-    var p = { className: document.getElementById('login-class').value, seat: document.getElementById('login-seat').value };
+    var p = { nickname: nicknameInput.value.trim(), className: document.getElementById('login-class').value, seat: document.getElementById('login-seat').value };
     cloud.setProfile(p).then(function () {
       profile = p;
-      localStorage.setItem('moto:profile-seen:' + current.uid, '1');
-      renderPanel(); importStep();
+      renderPanel();
+      document.dispatchEvent(new Event('moto-auth-ready'));
+      if (home) importStep(); else closeDialog();
     }).catch(function () { say('資料儲存失敗，請再試一次。'); }).finally(function () { button.disabled = false; });
-  });
-  document.getElementById('btn-skip-profile').addEventListener('click', function () {
-    localStorage.setItem('moto:profile-seen:' + current.uid, '1');
-    importStep();
   });
   document.getElementById('btn-import-guest').addEventListener('click', function () {
     try { cloud.importGuest(); say('訪客紀錄已匯入。'); closeDialog(); document.dispatchEvent(new Event('moto-auth-ready')); }
