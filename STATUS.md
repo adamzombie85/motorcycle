@@ -166,6 +166,7 @@
 | 2026-12-09 | Claude Code | Jim 決定後端改 Cloudflare：api/（Worker＋D1，已部署）、store-cloud.js 取代 Firebase 檔案；驗收 Codex T001 通過（接線改為 StoreCloud）；cloud-sync 8/8、e2e 38/38、game 69/69、exam 23/23、login-ui 通過；BACKEND 仍是 local、尚未 push | Jim：照 docs/會員後端.md 拿 Google 用戶端 ID |
 | 2026-12-09 | Claude Code | Google 用戶端 ID 已填、Worker 已更新、config.js 改 BACKEND='cloud'（登入功能在本機已啟用，尚未 push）；修啟動順序（未登入用訪客、題庫載入後才通知畫面）；cloud-sync 8/8、e2e 38/38 | Jim：確認 push；push 後用真帳號兩台裝置實測 |
 | 2026-12-10 | Claude Code | 登入併入頁首（Codex T002）、暱稱必填 10 字內（後端＋Codex T003）驗收通過；cloud-sync 8/8、e2e 38/38（地圖步驟偶發逾時，重跑全過）、login-ui 通過；尚未 push | Jim：確認 push 後用真帳號兩台裝置實測 |
+| 2026-12-10 | Claude Code | 收工。做到：會員登入（Google＋Cloudflare Workers/D1）、暱稱必填、頁首整合，已上線，Jim 真帳號兩台裝置實測成功。卡在：無（沒有管理者頁；iPhone 真機朗讀、LINE 內建瀏覽器提示未實測）。 | Jim：下一步唯一要做的事＝公布給學生前，用 iPhone Safari 與 LINE 內開各試一次登入 |
 
 ## 開工提示詞
 
