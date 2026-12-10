@@ -100,12 +100,19 @@ async function route(req, env) {
     return { ok: true };
   }
   if (at === 'GET /profile') {
-    const u = await db.prepare('SELECT class_name, seat FROM users WHERE uid = ?1').bind(uid).first();
-    return { className: u ? u.class_name : '', seat: u ? u.seat : '' };
+    const u = await db.prepare('SELECT nickname, class_name, seat FROM users WHERE uid = ?1').bind(uid).first();
+    return { nickname: u ? u.nickname : '', className: u ? u.class_name : '', seat: u ? u.seat : '' };
   }
   if (at === 'PUT /profile') {
-    const b = await readBody(req), cut = v => String(v || '').trim().slice(0, 10);
-    await db.prepare('UPDATE users SET class_name = ?2, seat = ?3 WHERE uid = ?1').bind(uid, cut(b.className), cut(b.seat)).run();
+    // 字數以「字」計（一個中文字算 1），暱稱最多 10 字；有帶 nickname 就不可以是空的
+    const b = await readBody(req), cut = v => Array.from(String(v || '').trim()).slice(0, 10).join('');
+    let nick = null;
+    if (b.nickname !== undefined) {
+      if (Array.from(String(b.nickname).trim()).length > 10) throw new HttpError(400, 'nickname too long');
+      nick = cut(b.nickname);
+      if (!nick) throw new HttpError(400, 'nickname required');
+    }
+    await db.prepare('UPDATE users SET nickname = COALESCE(?2, nickname), class_name = ?3, seat = ?4 WHERE uid = ?1').bind(uid, nick, cut(b.className), cut(b.seat)).run();
     return { ok: true };
   }
   throw new HttpError(404, 'not found');

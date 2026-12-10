@@ -106,7 +106,14 @@ await t('不同帳號互相看不到；訪客紀錄匯入', async () => {
 });
 await t('班級座號只存短字串；登出後回到訪客', async () => {
   await phone.StoreCloud.setProfile({ className: 'x'.repeat(50), seat: '12' });
-  eq(await phone.StoreCloud.getProfile(), { className: 'xxxxxxxxxx', seat: '12' });
+  eq(await phone.StoreCloud.getProfile(), { nickname: '', className: 'xxxxxxxxxx', seat: '12' });
+  const tok = JSON.parse(phone.store['moto:cl-session']).token;
+  eq((await call('PUT', '/profile', tok, { nickname: '  ' })).status, 400, '暱稱不可空白');
+  eq((await call('PUT', '/profile', tok, { nickname: '一二三四五六七八九十十' })).status, 400, '超過 10 字');
+  eq((await call('PUT', '/profile', tok, { nickname: '一二三四五六七八九十', className: '301' })).status, 200);
+  eq(await phone.StoreCloud.getProfile(), { nickname: '一二三四五六七八九十', className: '301', seat: '' });
+  eq((await call('PUT', '/profile', tok, { className: '302', seat: '5' })).status, 200, '舊畫面沒帶暱稱也可以存');
+  eq((await phone.StoreCloud.getProfile()).nickname, '一二三四五六七八九十');
   await phone.StoreCloud.signOut(); eq(phone.Store.getStudent(), 'guest'); eq(phone.StoreCloud.getUser(), null);
 });
 console.log('\n通過 ' + pass + '，失敗 ' + fail);

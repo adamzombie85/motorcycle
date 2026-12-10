@@ -5,7 +5,7 @@
  *
  * 公開 API：window.StoreCloud
  *   signIn() / signOut() / onAuthChange(fn) / getUser() / ready（Promise）/ lastError（'cancelled' | 'failed' | null）
- *   getProfile() / setProfile({ className, seat })     班級、座號（選填）
+ *   getProfile() / setProfile({ nickname, className, seat })   暱稱（必填，10 字內）、班級座號（選填）
  *   hasGuestRecord() / importGuest()                   把這台裝置的「訪客」紀錄併進帳號
  *   flushNow() / pendingCount()
  */
